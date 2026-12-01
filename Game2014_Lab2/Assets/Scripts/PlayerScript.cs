@@ -1,38 +1,146 @@
-
 using UnityEngine;
 
 public class PlayerScript : MonoBehaviour
 {
     [SerializeField] private float moveSpeed = 5f;
+    [SerializeField] private float jumpPower = 12f;
     [SerializeField] private Joystick joystick;
     [SerializeField] private Animator animator;
 
     private Rigidbody2D rb;
     private SpriteRenderer sr;
+    private bool isGrounded;
+    private bool jumpRequested;
 
-    private void Awake() {
+    private void Awake()
+    {
 
         rb = GetComponent<Rigidbody2D>();
         sr = GetComponent<SpriteRenderer>();
 
     }
 
-    private void FixedUpdate() {
+    private void Update()
+    {
+
+        for (int i = 0; i < Input.touchCount; i++)
+        {
+
+            Touch touch = Input.GetTouch(i);
+
+            if (touch.phase == TouchPhase.Began && touch.position.x > Screen.width / 2f)
+            {
+
+                jumpRequested = true;
+            }
+        }
+
+// KEYBOARD CONTROLS FOR JUMP
+#if UNITY_EDITOR
+        var keyboard = UnityEngine.InputSystem.Keyboard.current;
+
+        if (keyboard != null && keyboard.spaceKey.wasPressedThisFrame)
+        {
+
+            jumpRequested = true;
+        }
+#endif
+// KEYBOARD CONTROLS FOR JUMP
+
+    }
+
+    private void FixedUpdate()
+    {
+
+        Move();
+        Jump();
+        CheckFalling();
+    }
+
+    private void Move()
+    {
 
         float horizontal = joystick.Horizontal;
+
+
+// KEYBOARD CONTROLS FOR MOVING
+#if UNITY_EDITOR
+        var keyboard = UnityEngine.InputSystem.Keyboard.current;
+
+        if (keyboard != null)
+        {
+
+            if (keyboard.aKey.isPressed)
+            {
+
+                horizontal = -1f;
+            }
+
+            else if (keyboard.dKey.isPressed)
+            {
+
+                horizontal = 1f;
+            }
+        }
+#endif
+// KEYBOARD CONTROLS FOR MOVING
 
         rb.linearVelocity = new Vector2(horizontal * moveSpeed, rb.linearVelocity.y);
 
         animator.SetBool("bIsMoving", Mathf.Abs(horizontal) > 0.1f);
 
-        if (horizontal < -0.1f) {
+        if (horizontal < -0.1f)
+        {
 
             sr.flipX = true;
         }
 
-        else if (horizontal > 0.1f) {
+        else if (horizontal > 0.1f)
+        {
 
             sr.flipX = false;
+        }
+    }
+
+    private void Jump()
+    {
+
+        if (jumpRequested && isGrounded)
+        {
+
+            rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpPower);
+        }
+
+        jumpRequested = false;
+    }
+
+    private void CheckFalling()
+    {
+
+        bool isFalling = !isGrounded && rb.linearVelocity.y < -0.1f;
+
+        animator.SetBool("bIsFalling", isFalling);
+    }
+
+    private void OnCollisionEnter2D(Collision2D collision)
+    {
+
+        if (collision.gameObject.CompareTag("Ground"))
+        {
+
+            isGrounded = true;
+            animator.SetBool("bIsGrounded", true);
+        }
+    }
+
+    private void OnCollisionExit2D(Collision2D collision)
+    {
+
+        if (collision.gameObject.CompareTag("Ground"))
+        {
+
+            isGrounded = false;
+            animator.SetBool("bIsGrounded", false);
         }
     }
 }
