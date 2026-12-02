@@ -6,6 +6,7 @@ public class PlayerScript : MonoBehaviour
     [SerializeField] private float jumpPower = 12f;
     [SerializeField] private Joystick joystick;
     [SerializeField] private Animator animator;
+    [SerializeField] private Transform checkpointPos;
 
     private Rigidbody2D rb;
     private SpriteRenderer sr;
@@ -17,6 +18,7 @@ public class PlayerScript : MonoBehaviour
 
         rb = GetComponent<Rigidbody2D>();
         sr = GetComponent<SpriteRenderer>();
+
 
     }
 
@@ -141,6 +143,20 @@ public class PlayerScript : MonoBehaviour
 
             isGrounded = false;
             animator.SetBool("bIsGrounded", false);
+        }
+    }
+
+    private void OnTriggerEnter2D(Collider2D collision)
+    {
+
+        if (collision.gameObject.CompareTag("Checkpoint"))
+        {
+            checkpointPos = collision.transform.GetChild(0);
+        }
+
+        if (collision.gameObject.CompareTag("DeathZone"))
+        {
+            transform.position = checkpointPos.position;
         }
     }
 }
