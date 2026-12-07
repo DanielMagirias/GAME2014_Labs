@@ -91,10 +91,24 @@ public class EnemyScript : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        if (collision.gameObject.CompareTag("Player"))
+        if (!collision.gameObject.CompareTag("Player"))
         {
-            Debug.Log("Player hit");
-            cameraShake.ShakeCamera();
+            return;
+        }
+
+        PlayerScript player = collision.GetComponent<PlayerScript>();
+
+        if (player != null && player.bIsInvincible)
+        {
+            return;
+        }
+
+        Debug.Log("Player hit");
+        cameraShake.ShakeCamera();
+
+        if (player != null)
+        {
+            player.TakeHit();
         }
     }
 }

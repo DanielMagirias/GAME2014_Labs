@@ -1,4 +1,5 @@
 using UnityEngine;
+using System.Collections;
 
 public class PlayerScript : MonoBehaviour
 {
@@ -7,11 +8,15 @@ public class PlayerScript : MonoBehaviour
     [SerializeField] private Joystick joystick;
     [SerializeField] private Animator animator;
     [SerializeField] private Transform checkpointPos;
+    [SerializeField] private float invincibilityDuration = 5f;
+    [SerializeField] private float invincibleAlpha = 0.4f;
 
     private Rigidbody2D rb;
     private SpriteRenderer sr;
     private bool isGrounded;
     private bool jumpRequested;
+    public bool bIsInvincible;
+
 
     private void Awake()
     {
@@ -158,5 +163,33 @@ public class PlayerScript : MonoBehaviour
         {
             transform.position = checkpointPos.position;
         }
+    }
+
+    public void TakeHit()
+    {
+        if (bIsInvincible)
+        {
+            return;
+        }
+
+        StartCoroutine(InvincibilityRoutine());
+    }
+
+    private IEnumerator InvincibilityRoutine()
+    {
+        bIsInvincible = true;
+        SetAlpha(invincibleAlpha);
+
+        yield return new WaitForSeconds(invincibilityDuration);
+
+        SetAlpha(1f);
+        bIsInvincible = false;
+    }
+
+    private void SetAlpha(float alpha)
+    {
+        Color c = sr.color;
+        c.a = alpha;
+        sr.color = c;
     }
 }

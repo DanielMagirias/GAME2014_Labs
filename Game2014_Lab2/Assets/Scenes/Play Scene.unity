@@ -280,6 +280,9 @@ MonoBehaviour:
   joystick: {fileID: 2036027712}
   animator: {fileID: 99883521}
   checkpointPos: {fileID: 0}
+  invincibilityDuration: 3
+  invincibleAlpha: 0.4
+  bIsInvincible: 0
 --- !u!61 &99883527
 BoxCollider2D:
   m_ObjectHideFlags: 0
