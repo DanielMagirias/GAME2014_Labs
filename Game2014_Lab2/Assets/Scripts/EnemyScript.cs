@@ -103,7 +103,6 @@ public class EnemyScript : MonoBehaviour
             return;
         }
 
-        Debug.Log("Player hit");
         cameraShake.ShakeCamera();
 
         if (player != null)
