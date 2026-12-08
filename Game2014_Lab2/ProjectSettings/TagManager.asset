@@ -8,6 +8,7 @@ TagManager:
   - Checkpoint
   - DeathZone
   - Enemy
+  - Pickup
   layers:
   - Default
   - TransparentFX

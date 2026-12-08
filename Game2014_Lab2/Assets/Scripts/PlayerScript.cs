@@ -1,5 +1,7 @@
 using UnityEngine;
 using System.Collections;
+using TMPro;
+using UnityEngine.SceneManagement;
 
 public class PlayerScript : MonoBehaviour
 {
@@ -10,6 +12,10 @@ public class PlayerScript : MonoBehaviour
     [SerializeField] private Transform checkpointPos;
     [SerializeField] private float invincibilityDuration = 5f;
     [SerializeField] private float invincibleAlpha = 0.4f;
+    [SerializeField] private TMP_Text livesText;
+    [SerializeField] private int lives = 5;
+    [SerializeField] private TMP_Text scoreText;
+    [SerializeField] private int score = 0;
 
     private Rigidbody2D rb;
     private SpriteRenderer sr;
@@ -159,9 +165,18 @@ public class PlayerScript : MonoBehaviour
             checkpointPos = collision.transform.GetChild(0);
         }
 
+        if (collision.gameObject.CompareTag("Pickup")) 
+        {
+
+            UpdateScore();
+            Destroy(collision.gameObject);
+        }
+
         if (collision.gameObject.CompareTag("DeathZone"))
         {
             transform.position = checkpointPos.position;
+            lives--;
+            UpdateLives();
         }
     }
 
@@ -172,6 +187,8 @@ public class PlayerScript : MonoBehaviour
             return;
         }
 
+        lives--;
+        UpdateLives();
         StartCoroutine(InvincibilityRoutine());
     }
 
@@ -191,5 +208,31 @@ public class PlayerScript : MonoBehaviour
         Color c = sr.color;
         c.a = alpha;
         sr.color = c;
+    }
+
+    private void UpdateLives()
+    {
+  
+        if (livesText != null)
+        {
+            if (lives == 0)
+            {
+                SceneManager.LoadScene(3);
+            }
+
+            livesText.text = "Lives: " + lives;
+        }
+    }
+
+    private void UpdateScore()
+    {
+
+        if (scoreText != null)
+        {
+
+            score += 50;
+            scoreText.text = "Score: " + score;
+        }
+
     }
 }
